@@ -1,0 +1,17 @@
+from __future__ import annotations
+
+from datetime import datetime
+
+from pydantic import BaseModel
+
+
+class LeituraIn(BaseModel):
+    posto_id: str
+    tank_id: str
+    produto: str
+    ts: datetime
+    capacidade_l: float
+    volume_l: float
+    nivel_mm: float
+    temperatura_c: float
+    agua_mm: float

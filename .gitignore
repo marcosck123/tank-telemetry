@@ -21,5 +21,8 @@ venv/
 .claude/
 
 # Mosquitto runtime
-mosquitto/data/
-mosquitto/log/
+simulador/mosquitto/data/
+simulador/mosquitto/log/
+
+# Postgres/Timescale runtime (docker volume mounts, if any local)
+db/data/

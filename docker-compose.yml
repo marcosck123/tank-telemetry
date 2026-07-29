@@ -1,3 +1,9 @@
+# Stack única: broker MQTT + TimescaleDB + backend (API/WS) + simulador.
+# Portas de host expostas:
+#   8080 -> backend  (REST /api, WebSocket /ws, /health)
+#   8090 -> painel do simulador (HTTP)
+#   1883 -> broker MQTT (mosquitto)
+#   5432 -> Postgres/TimescaleDB
 services:
   mosquitto:
     image: eclipse-mosquitto:2
@@ -38,6 +44,21 @@ services:
       MQTT_PORT: "1883"
       MQTT_TOPIC: telemetria/+/tanque/+/leitura
       LOG_LEVEL: INFO
+      CORS_ORIGINS: "*"
+
+  simulador:
+    build: ./simulador
+    depends_on:
+      mosquitto:
+        condition: service_started
+    ports:
+      - "8090:8080"
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      POSTO_ID: posto-001
+      TICK_SECONDS: "2"
+      HTTP_PORT: "8080"
 
 volumes:
   timescaledb_data:

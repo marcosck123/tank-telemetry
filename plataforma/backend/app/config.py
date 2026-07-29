@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     mqtt_port: int = 1883
     mqtt_topic: str = "telemetria/+/tanque/+/leitura"
     log_level: str = "INFO"
+    cors_origins: str = "*"
 
 
 settings = Settings()

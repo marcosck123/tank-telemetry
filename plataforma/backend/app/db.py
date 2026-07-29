@@ -27,6 +27,13 @@ ORDER BY ts DESC
 LIMIT $2
 """
 
+_SELECT_JANELA_SQL = """
+SELECT ts, volume_l, nivel_mm, temperatura_c, agua_mm
+FROM leituras
+WHERE tank_id = $1 AND ts > now() - ($2 || ' minutes')::interval
+ORDER BY ts ASC
+"""
+
 
 async def criar_pool(dsn: str) -> asyncpg.Pool:
     for tentativa in range(1, _POOL_RETRY_ATTEMPTS + 1):
@@ -65,4 +72,9 @@ async def inserir_leitura(pool: asyncpg.Pool, leitura: LeituraIn) -> None:
 
 async def leituras_recentes(pool: asyncpg.Pool, tank_id: str, limite: int) -> list[dict]:
     rows = await pool.fetch(_SELECT_RECENTES_SQL, tank_id, limite)
+    return [dict(row) for row in rows]
+
+
+async def leituras_por_janela(pool: asyncpg.Pool, tank_id: str, minutos: int) -> list[dict]:
+    rows = await pool.fetch(_SELECT_JANELA_SQL, tank_id, str(minutos))
     return [dict(row) for row in rows]

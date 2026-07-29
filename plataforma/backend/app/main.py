@@ -4,23 +4,29 @@ import asyncio
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 
+from .api import router as api_router
 from .config import configure_logging, settings
 from .db import criar_pool
+from .hub import ConnectionHub
 from .ingest import ConsumerState, run_consumer
 
 configure_logging(settings.log_level)
 
 state = ConsumerState()
+hub = ConnectionHub()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     pool = await criar_pool(settings.database_url)
     app.state.pool = pool
+    app.state.tanks_state = state
+    app.state.hub = hub
     consumer_task = asyncio.create_task(
-        run_consumer(settings.mqtt_host, settings.mqtt_port, settings.mqtt_topic, pool, state)
+        run_consumer(settings.mqtt_host, settings.mqtt_port, settings.mqtt_topic, pool, state, hub)
     )
     try:
         yield
@@ -33,7 +39,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await pool.close()
 
 
-app = FastAPI(title="TankFuel Telemetria - Camada 1", lifespan=lifespan)
+app = FastAPI(title="TankFuel Telemetria - Camada 2", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.cors_origins],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(api_router, prefix="/api")
 
 
 @app.get("/health")
@@ -47,3 +62,24 @@ async def tanques() -> dict[str, object]:
         tank_id: leitura.model_dump(mode="json")
         for tank_id, leitura in state.ultimas_leituras.items()
     }
+
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket) -> None:
+    await hub.connect(websocket)
+    try:
+        await websocket.send_json(
+            {
+                "type": "snapshot",
+                "tanques": [
+                    leitura.model_dump(mode="json")
+                    for leitura in state.ultimas_leituras.values()
+                ],
+            }
+        )
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        pass
+    finally:
+        hub.disconnect(websocket)

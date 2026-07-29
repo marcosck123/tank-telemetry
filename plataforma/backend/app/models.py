@@ -15,3 +15,23 @@ class LeituraIn(BaseModel):
     nivel_mm: float
     temperatura_c: float
     agua_mm: float
+
+
+class LeituraOut(BaseModel):
+    posto_id: str
+    tank_id: str
+    produto: str
+    ts: datetime
+    capacidade_l: float
+    volume_l: float
+    nivel_mm: float
+    temperatura_c: float
+    agua_mm: float
+
+
+class HistoricoPonto(BaseModel):
+    ts: datetime
+    volume_l: float
+    nivel_mm: float
+    temperatura_c: float
+    agua_mm: float

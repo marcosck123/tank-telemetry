@@ -1,26 +1,13 @@
 from __future__ import annotations
 
-import os
 import uuid
 from datetime import datetime, timezone
 
 import pytest
-import pytest_asyncio
 from pydantic import ValidationError
 
-from app.db import criar_pool, inserir_leitura, leituras_recentes
+from app.db import inserir_leitura, leituras_recentes
 from app.models import LeituraIn
-
-TEST_DATABASE_URL = os.environ.get(
-    "TEST_DATABASE_URL", "postgresql://tele:tele@localhost:5432/telemetria"
-)
-
-
-@pytest_asyncio.fixture
-async def pool():
-    p = await criar_pool(TEST_DATABASE_URL)
-    yield p
-    await p.close()
 
 
 def _leitura(**overrides: object) -> LeituraIn:

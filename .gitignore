@@ -31,3 +31,5 @@ db/data/
 node_modules/
 .next/
 next-env.d.ts
+docs/demo-raw.mp4
+docs/palette.png

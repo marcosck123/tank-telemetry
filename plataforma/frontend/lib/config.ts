@@ -7,3 +7,7 @@ export const API_BASE =
 export function wsUrl(): string {
   return `${API_BASE.replace(/^http/, "ws")}/ws`;
 }
+
+export function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}

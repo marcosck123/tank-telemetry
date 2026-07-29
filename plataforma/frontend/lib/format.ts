@@ -7,6 +7,13 @@ const formatadorDecimal = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 1,
 });
 
+const formatadorHorario = new Intl.DateTimeFormat("pt-BR", {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false,
+});
+
 export function formatarLitros(valor: number): string {
   return formatadorLitros.format(valor);
 }
@@ -27,4 +34,19 @@ export function formatarRelativo(iso: string, agoraMs: number): string {
 
   const diffH = Math.round(diffMin / 60);
   return `há ${diffH}h`;
+}
+
+export function formatarHorario(iso: string): string {
+  return formatadorHorario.format(new Date(iso));
+}
+
+export function formatarDuracao(inicioIso: string, fimIso: string): string {
+  const totalS = Math.max(
+    0,
+    Math.round((new Date(fimIso).getTime() - new Date(inicioIso).getTime()) / 1000)
+  );
+  const min = Math.floor(totalS / 60);
+  const s = totalS % 60;
+  if (min === 0) return `${s}s`;
+  return `${min}m${s.toString().padStart(2, "0")}s`;
 }

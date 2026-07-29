@@ -46,10 +46,17 @@ export function TankCard({ leitura, alertas, indice }: TankCardProps) {
           <h2 className="tank-card__id">{leitura.tank_id}</h2>
           <p className="tank-card__produto">{leitura.produto}</p>
         </div>
-        <span className={`status-pill status-pill--${status}`}>
-          <span className="status-pill__ponto" aria-hidden="true" />
-          {ROTULO_STATUS[status]}
-        </span>
+        <div className="tank-card__badges">
+          <span className={`status-pill status-pill--${status}`}>
+            <span className="status-pill__ponto" aria-hidden="true" />
+            {ROTULO_STATUS[status]}
+          </span>
+          {alertas.length > 0 ? (
+            <span className="alertas-badge" aria-label={`${alertas.length} alerta(s) ativo(s)`}>
+              {alertas.length} ativo{alertas.length > 1 ? "s" : ""}
+            </span>
+          ) : null}
+        </div>
       </header>
 
       <div className="tank-card__gauge">

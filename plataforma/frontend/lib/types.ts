@@ -33,3 +33,17 @@ export type WsMessage =
 export type ConnectionStatus = "conectando" | "conectado" | "reconectando";
 
 export type StatusTanque = "normal" | "atencao" | "critico";
+
+export interface HistoricoPonto {
+  ts: string;
+  volume_l: number;
+  nivel_mm: number;
+  temperatura_c: number;
+  agua_mm: number;
+}
+
+export interface UltimoEventoAlerta {
+  tipo: "alerta_aberto" | "alerta_resolvido";
+  alerta: Alerta;
+  seq: number;
+}

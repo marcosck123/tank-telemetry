@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { wsUrl } from "@/lib/config";
-import type { Alerta, ConnectionStatus, Leitura, WsMessage } from "@/lib/types";
+import type {
+  Alerta,
+  ConnectionStatus,
+  Leitura,
+  UltimoEventoAlerta,
+  WsMessage,
+} from "@/lib/types";
 
 const BACKOFF_INICIAL_MS = 1000;
 const BACKOFF_MAXIMO_MS = 15000;
@@ -10,6 +16,10 @@ const BACKOFF_MAXIMO_MS = 15000;
 export interface UseLiveTelemetryResult {
   tanques: Record<string, Leitura>;
   alertasPorTanque: Record<string, Alerta[]>;
+  /** Último evento bruto de alerta (aberto/resolvido), com o payload completo —
+   * usado pelo feed de alertas da tela de detalhe para reagir em tempo real
+   * sem precisar de uma segunda conexão WS. */
+  ultimoEvento: UltimoEventoAlerta | null;
   status: ConnectionStatus;
   pronto: boolean;
 }
@@ -17,6 +27,7 @@ export interface UseLiveTelemetryResult {
 export function useLiveTelemetry(): UseLiveTelemetryResult {
   const [tanques, setTanques] = useState<Record<string, Leitura>>({});
   const [alertasPorTanque, setAlertasPorTanque] = useState<Record<string, Alerta[]>>({});
+  const [ultimoEvento, setUltimoEvento] = useState<UltimoEventoAlerta | null>(null);
   const [status, setStatus] = useState<ConnectionStatus>("conectando");
   const [pronto, setPronto] = useState(false);
 
@@ -24,6 +35,7 @@ export function useLiveTelemetry(): UseLiveTelemetryResult {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const backoffRef = useRef(BACKOFF_INICIAL_MS);
   const desmontadoRef = useRef(false);
+  const seqRef = useRef(0);
 
   useEffect(() => {
     desmontadoRef.current = false;
@@ -59,6 +71,8 @@ export function useLiveTelemetry(): UseLiveTelemetryResult {
             if (lista.some((existente) => existente.id === alerta.id)) return atual;
             return { ...atual, [alerta.tank_id]: [...lista, alerta] };
           });
+          seqRef.current += 1;
+          setUltimoEvento({ tipo: "alerta_aberto", alerta, seq: seqRef.current });
           return;
         }
         case "alerta_resolvido": {
@@ -71,6 +85,8 @@ export function useLiveTelemetry(): UseLiveTelemetryResult {
               [alerta.tank_id]: lista.filter((existente) => existente.id !== alerta.id),
             };
           });
+          seqRef.current += 1;
+          setUltimoEvento({ tipo: "alerta_resolvido", alerta, seq: seqRef.current });
           return;
         }
         default: {
@@ -130,5 +146,5 @@ export function useLiveTelemetry(): UseLiveTelemetryResult {
     };
   }, []);
 
-  return { tanques, alertasPorTanque, status, pronto };
+  return { tanques, alertasPorTanque, ultimoEvento, status, pronto };
 }

@@ -338,6 +338,23 @@ a {
   background: var(--status-critico);
 }
 
+.tank-card__badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.alertas-badge {
+  font-family: var(--font-numeric);
+  font-size: 0.62rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--status-critico-soft);
+  color: var(--status-critico);
+  white-space: nowrap;
+}
+
 /* ---------------------------------------------------------------------- */
 /* Gauge radial (SVG)                                                       */
 /* ---------------------------------------------------------------------- */
@@ -429,8 +446,285 @@ a {
 }
 
 /* ---------------------------------------------------------------------- */
+/* Tela de detalhe do tanque                                                */
+/* ---------------------------------------------------------------------- */
+
+.detalhe {
+  min-height: 100vh;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 22px 28px 48px;
+}
+
+.detalhe__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.detalhe__voltar {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  transition: color 0.2s ease;
+}
+
+.detalhe__voltar:hover {
+  color: var(--accent);
+}
+
+.detalhe__resumo {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 28px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.detalhe__titulo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 140px;
+}
+
+.detalhe__titulo h1 {
+  font-family: var(--font-numeric);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.detalhe__produto {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  text-transform: capitalize;
+}
+
+.detalhe__gauge {
+  display: flex;
+  justify-content: center;
+}
+
+.detalhe__stats {
+  grid-template-columns: repeat(3, minmax(100px, 1fr));
+}
+
+.detalhe__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Gráfico histórico */
+
+.chart-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.chart-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.chart-card__header h3 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.chart-card__estado {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 48px 0;
+}
+
+.janela-seletor {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-elev-2);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.janela-seletor__botao {
+  font-family: var(--font-numeric);
+  font-size: 0.72rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.janela-seletor__botao:hover {
+  color: var(--text);
+}
+
+.janela-seletor__botao--ativo {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.chart-tooltip {
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-family: var(--font-numeric);
+}
+
+.chart-tooltip__ts {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.chart-tooltip__valor {
+  font-size: 0.9rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Feed de alertas */
+
+.alert-feed {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+.alert-feed__header h3 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.alert-feed__estado {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 24px 0;
+}
+
+.alert-feed__lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alert-feed__item {
+  border-radius: 10px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--border);
+  background: var(--bg-elev-2);
+}
+
+.alert-feed__item--info {
+  border-left-color: var(--text-dim);
+}
+
+.alert-feed__item--atencao {
+  border-left-color: var(--status-atencao);
+}
+
+.alert-feed__item--critico {
+  border-left-color: var(--status-critico);
+}
+
+.alert-feed__item-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.alert-feed__tipo {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.alert-feed__item--atencao .alert-feed__tipo {
+  color: var(--status-atencao);
+}
+
+.alert-feed__item--critico .alert-feed__tipo {
+  color: var(--status-critico);
+}
+
+.alert-feed__badge {
+  font-family: var(--font-numeric);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  white-space: nowrap;
+}
+
+.alert-feed__badge--ativo {
+  color: var(--status-critico);
+  background: var(--status-critico-soft);
+}
+
+.alert-feed__mensagem {
+  font-size: 0.82rem;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.alert-feed__horario {
+  font-family: var(--font-numeric);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+/* ---------------------------------------------------------------------- */
 /* Responsivo                                                               */
 /* ---------------------------------------------------------------------- */
+
+@media (max-width: 860px) {
+  .detalhe__resumo {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .detalhe__titulo {
+    align-items: center;
+  }
+
+  .detalhe__grid {
+    grid-template-columns: 1fr;
+  }
+}
 
 @media (max-width: 480px) {
   .dashboard__header {
@@ -440,5 +734,9 @@ a {
   .dashboard__grid {
     grid-template-columns: 1fr;
     padding: 18px;
+  }
+
+  .detalhe {
+    padding: 16px 16px 32px;
   }
 }

@@ -16,6 +16,16 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     cors_origins: str = "*"
 
+    # Motor de alertas (Camada 3) — limiares de inferência sobre a janela de leituras.
+    window_size: int = 20
+    atencao_pct: float = 25.0
+    critico_pct: float = 15.0
+    agua_mm_max: float = 25.0
+    vazamento_teto_l_min: float = 14.0
+    descarga_min_subida_l_min: float = 20.0
+    k_confirmacoes: int = 3
+    m_resolucoes: int = 3
+
 
 settings = Settings()
 

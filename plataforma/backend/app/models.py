@@ -35,3 +35,15 @@ class HistoricoPonto(BaseModel):
     nivel_mm: float
     temperatura_c: float
     agua_mm: float
+
+
+class AlertaOut(BaseModel):
+    id: int
+    posto_id: str
+    tank_id: str
+    tipo: str
+    severidade: str
+    mensagem: str
+    valor_gatilho: float
+    criado_em: datetime
+    resolvido_em: datetime | None = None

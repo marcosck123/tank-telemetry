@@ -8,6 +8,7 @@ import aiomqtt
 import asyncpg
 from pydantic import ValidationError
 
+from .alertas import MotorAlertas
 from .db import inserir_leitura
 from .hub import ConnectionHub
 from .models import LeituraIn
@@ -27,7 +28,11 @@ def _log(nivel: int, evento: str, **campos: object) -> None:
 
 
 async def _processar_mensagem(
-    payload: bytes, pool: asyncpg.Pool, state: ConsumerState, hub: ConnectionHub
+    payload: bytes,
+    pool: asyncpg.Pool,
+    state: ConsumerState,
+    hub: ConnectionHub,
+    motor: MotorAlertas,
 ) -> None:
     try:
         dados = json.loads(payload)
@@ -49,6 +54,17 @@ async def _processar_mensagem(
         posto_id=leitura.posto_id,
         tank_id=leitura.tank_id,
     )
+
+    try:
+        await motor.processar(leitura, hub, pool)
+    except Exception as exc:
+        _log(
+            logging.ERROR,
+            "motor_alertas_falhou",
+            tank_id=leitura.tank_id,
+            erro=str(exc),
+        )
+
     await hub.broadcast({"type": "leitura", "payload": leitura.model_dump(mode="json")})
 
 
@@ -59,6 +75,7 @@ async def run_consumer(
     pool: asyncpg.Pool,
     state: ConsumerState,
     hub: ConnectionHub,
+    motor: MotorAlertas,
 ) -> None:
     while True:
         try:
@@ -66,7 +83,7 @@ async def run_consumer(
                 await client.subscribe(topic, qos=1)
                 _log(logging.INFO, "mqtt_conectado", host=host, port=port, topic=topic)
                 async for message in client.messages:
-                    await _processar_mensagem(message.payload, pool, state, hub)
+                    await _processar_mensagem(message.payload, pool, state, hub, motor)
         except aiomqtt.MqttError as exc:
             _log(
                 logging.INFO,

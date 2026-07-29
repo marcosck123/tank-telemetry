@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException, Query, Request
 
-from .db import leituras_por_janela
-from .models import HistoricoPonto, LeituraOut
+from .db import leituras_por_janela, listar_alertas
+from .models import AlertaOut, HistoricoPonto, LeituraOut
 
 router = APIRouter()
 
@@ -39,3 +41,13 @@ async def historico_tanque(
     pool = request.app.state.pool
     registros = await leituras_por_janela(pool, tank_id, minutos)
     return [HistoricoPonto(**registro) for registro in registros]
+
+
+@router.get("/alertas", response_model=list[AlertaOut])
+async def alertas(
+    request: Request,
+    status: Literal["abertos", "todos"] = Query(default="abertos"),
+) -> list[AlertaOut]:
+    pool = request.app.state.pool
+    registros = await listar_alertas(pool, status)
+    return [AlertaOut(**registro) for registro in registros]

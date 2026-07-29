@@ -19,3 +19,18 @@ CREATE TABLE IF NOT EXISTS leituras (
 SELECT create_hypertable('leituras', 'ts', if_not_exists => TRUE);
 
 CREATE INDEX IF NOT EXISTS leituras_tank_id_ts_idx ON leituras (tank_id, ts DESC);
+
+-- Camada 3: alertas inferidos pelo motor a partir da série de leituras.
+CREATE TABLE IF NOT EXISTS alertas (
+    id             bigserial PRIMARY KEY,
+    posto_id       text NOT NULL,
+    tank_id        text NOT NULL,
+    tipo           text NOT NULL,
+    severidade     text NOT NULL,
+    mensagem       text NOT NULL,
+    valor_gatilho  double precision NOT NULL,
+    criado_em      timestamptz NOT NULL DEFAULT now(),
+    resolvido_em   timestamptz NULL
+);
+
+CREATE INDEX IF NOT EXISTS alertas_tank_id_resolvido_em_idx ON alertas (tank_id, resolvido_em);

@@ -5,11 +5,13 @@ from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 
+from .alertas import MotorAlertas
 from .api import router as api_router
 from .config import configure_logging, settings
-from .db import criar_pool
+from .db import alertas_abertos, criar_pool
 from .hub import ConnectionHub
 from .ingest import ConsumerState, run_consumer
 
@@ -17,6 +19,7 @@ configure_logging(settings.log_level)
 
 state = ConsumerState()
 hub = ConnectionHub()
+motor = MotorAlertas()
 
 
 @asynccontextmanager
@@ -25,8 +28,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.pool = pool
     app.state.tanks_state = state
     app.state.hub = hub
+    app.state.motor = motor
     consumer_task = asyncio.create_task(
-        run_consumer(settings.mqtt_host, settings.mqtt_port, settings.mqtt_topic, pool, state, hub)
+        run_consumer(
+            settings.mqtt_host, settings.mqtt_port, settings.mqtt_topic, pool, state, hub, motor
+        )
     )
     try:
         yield
@@ -39,7 +45,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await pool.close()
 
 
-app = FastAPI(title="TankFuel Telemetria - Camada 2", lifespan=lifespan)
+app = FastAPI(title="TankFuel Telemetria - Camada 3", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -68,6 +74,7 @@ async def tanques() -> dict[str, object]:
 async def websocket_endpoint(websocket: WebSocket) -> None:
     await hub.connect(websocket)
     try:
+        abertos = await alertas_abertos(websocket.app.state.pool)
         await websocket.send_json(
             {
                 "type": "snapshot",
@@ -75,6 +82,7 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
                     leitura.model_dump(mode="json")
                     for leitura in state.ultimas_leituras.values()
                 ],
+                "alertas_abertos": jsonable_encoder(abertos),
             }
         )
         while True:

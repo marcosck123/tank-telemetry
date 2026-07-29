@@ -26,3 +26,8 @@ simulador/mosquitto/log/
 
 # Postgres/Timescale runtime (docker volume mounts, if any local)
 db/data/
+
+# Node / Next.js
+node_modules/
+.next/
+next-env.d.ts

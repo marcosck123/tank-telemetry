@@ -1,5 +1,6 @@
-# Stack única: broker MQTT + TimescaleDB + backend (API/WS) + simulador.
+# Stack única: broker MQTT + TimescaleDB + backend (API/WS) + simulador + dashboard.
 # Portas de host expostas:
+#   3000 -> frontend (dashboard Next.js)
 #   8080 -> backend  (REST /api, WebSocket /ws, /health)
 #   8090 -> painel do simulador (HTTP)
 #   1883 -> broker MQTT (mosquitto)
@@ -59,6 +60,18 @@ services:
       POSTO_ID: posto-001
       TICK_SECONDS: "2"
       HTTP_PORT: "8080"
+
+  frontend:
+    build: ./plataforma/frontend
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "3000:3000"
+    environment:
+      # Consumido pelo browser do usuário, não pelo container — por isso
+      # aponta para localhost, nunca para o nome de serviço "backend".
+      NEXT_PUBLIC_API_BASE: http://localhost:8080
 
 volumes:
   timescaledb_data:

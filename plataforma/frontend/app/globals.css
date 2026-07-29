@@ -1,0 +1,444 @@
+:root {
+  --bg: #0c0d10;
+  --bg-elev: #14161b;
+  --bg-elev-2: #1b1e25;
+  --border: #262a33;
+
+  --text: #e9e7e2;
+  --text-dim: #8b8d96;
+
+  --accent: #c9a961;
+  --accent-soft: rgba(201, 169, 97, 0.14);
+
+  --status-normal: #6fb877;
+  --status-normal-soft: rgba(111, 184, 119, 0.14);
+  --status-atencao: #e0a83d;
+  --status-atencao-soft: rgba(224, 168, 61, 0.14);
+  --status-critico: #d9645a;
+  --status-critico-soft: rgba(217, 100, 90, 0.16);
+
+  --font-heading: var(--font-syne), sans-serif;
+  --font-numeric: var(--font-mono), monospace;
+  --font-body: var(--font-inter), sans-serif;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Dashboard                                                                */
+/* ---------------------------------------------------------------------- */
+
+.dashboard {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 28px;
+  background: rgba(12, 13, 16, 0.86);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.dashboard__titulo h1 {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.6rem;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.dashboard__subtitulo {
+  margin-top: 2px;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.dashboard__estado {
+  padding: 48px 28px;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.dashboard__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  padding: 28px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Indicador de conexão                                                     */
+/* ---------------------------------------------------------------------- */
+
+.conexao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  font-family: var(--font-numeric);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.conexao__ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.conexao--conectado {
+  color: var(--status-normal);
+}
+.conexao--conectado .conexao__ponto {
+  background: var(--status-normal);
+  box-shadow: 0 0 8px var(--status-normal);
+  animation: pulso 1.6s ease-in-out infinite;
+}
+
+.conexao--conectando {
+  color: var(--text-dim);
+}
+.conexao--conectando .conexao__ponto {
+  background: var(--text-dim);
+}
+
+.conexao--reconectando {
+  color: var(--status-atencao);
+}
+.conexao--reconectando .conexao__ponto {
+  background: var(--status-atencao);
+  box-shadow: 0 0 8px var(--status-atencao);
+  animation: pulso 0.9s ease-in-out infinite;
+}
+
+@keyframes pulso {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Card de tanque                                                           */
+/* ---------------------------------------------------------------------- */
+
+.tank-card {
+  display: block;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  opacity: 0;
+  transform: translateY(14px);
+  animation: entrada 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+  cursor: pointer;
+}
+
+.tank-card:hover {
+  border-color: var(--accent);
+}
+
+.tank-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tank-card--atencao {
+  border-color: rgba(224, 168, 61, 0.45);
+  box-shadow: 0 0 0 1px rgba(224, 168, 61, 0.12);
+}
+
+.tank-card--critico {
+  border-color: rgba(217, 100, 90, 0.55);
+  box-shadow: 0 0 0 1px rgba(217, 100, 90, 0.18);
+}
+
+@keyframes entrada {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tank-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.tank-card__id {
+  font-family: var(--font-numeric);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.tank-card__produto {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-transform: capitalize;
+}
+
+.tank-card__gauge {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 12px;
+}
+
+.tank-card__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.tank-card__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--bg-elev-2);
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+
+.tank-card__stat dt {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.tank-card__stat dd {
+  font-family: var(--font-numeric);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.tank-card__stat .unidade {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.tank-card__timestamp {
+  margin-top: 14px;
+  font-family: var(--font-numeric);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Pill de status                                                           */
+/* ---------------------------------------------------------------------- */
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-family: var(--font-numeric);
+  white-space: nowrap;
+}
+
+.status-pill__ponto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.status-pill--normal {
+  color: var(--status-normal);
+  background: var(--status-normal-soft);
+}
+.status-pill--normal .status-pill__ponto {
+  background: var(--status-normal);
+}
+
+.status-pill--atencao {
+  color: var(--status-atencao);
+  background: var(--status-atencao-soft);
+}
+.status-pill--atencao .status-pill__ponto {
+  background: var(--status-atencao);
+}
+
+.status-pill--critico {
+  color: var(--status-critico);
+  background: var(--status-critico-soft);
+}
+.status-pill--critico .status-pill__ponto {
+  background: var(--status-critico);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Gauge radial (SVG)                                                       */
+/* ---------------------------------------------------------------------- */
+
+.gauge {
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.gauge__trilha {
+  fill: none;
+  stroke: var(--bg-elev-2);
+  stroke-width: 10;
+}
+
+.gauge__arco {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease, stroke 0.4s ease;
+}
+
+.gauge__arco--normal {
+  stroke: var(--status-normal);
+}
+.gauge__arco--atencao {
+  stroke: var(--status-atencao);
+}
+.gauge__arco--critico {
+  stroke: var(--status-critico);
+}
+
+.gauge__valor,
+.gauge__legenda {
+  transform: rotate(90deg);
+  transform-box: fill-box;
+  transform-origin: center;
+  fill: var(--text);
+  font-family: var(--font-numeric);
+}
+
+.gauge__valor {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.gauge__legenda {
+  font-size: 0.5rem;
+  fill: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Stub /tanque/[id]                                                        */
+/* ---------------------------------------------------------------------- */
+
+.stub {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+}
+
+.stub h1 {
+  font-family: var(--font-numeric);
+  font-size: 1.4rem;
+  color: var(--accent);
+}
+
+.stub p {
+  color: var(--text-dim);
+}
+
+.stub a {
+  margin-top: 8px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--accent);
+  border-bottom: 1px solid transparent;
+}
+
+.stub a:hover {
+  border-color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Responsivo                                                               */
+/* ---------------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .dashboard__header {
+    padding: 16px 18px;
+  }
+
+  .dashboard__grid {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+}
